@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block content %}
+<div class="page-heading"><div><span class="eyebrow">OVERVIEW</span><h1>Dashboard</h1><p>Here’s what’s happening at your clinic today.</p></div><div class="date-pill">◷ {{ today }}</div></div>
+<div class="row g-3 mb-4">
+<div class="col-sm-6 col-xl-3"><div class="metric"><div class="metric-top"><span>Total patients</span><b class="metric-icon blue">♙</b></div><h2>{{ patient_count }}</h2><small>Registered patient records</small></div></div>
+<div class="col-sm-6 col-xl-3"><div class="metric"><div class="metric-top"><span>Today's appointments</span><b class="metric-icon purple">▣</b></div><h2>{{ today_count }}</h2><small>Scheduled for today</small></div></div>
+<div class="col-sm-6 col-xl-3"><div class="metric"><div class="metric-top"><span>Upcoming visits</span><b class="metric-icon green">◷</b></div><h2>{{ upcoming }}</h2><small>Scheduled or confirmed</small></div></div>
+<div class="col-sm-6 col-xl-3"><div class="metric"><div class="metric-top"><span>Today's collection</span><b class="metric-icon orange">₱</b></div><h2>₱{{ "%.2f"|format(collection) }}</h2><small>Payments received today</small></div></div></div>
+<div class="panel"><div class="panel-heading"><div><h5>Upcoming appointments</h5><p>Next patient visits</p></div><a class="btn btn-primary btn-sm" href="{{ url_for('appointments') }}">View appointments →</a></div>
+<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Patient</th><th>Date</th><th>Time</th><th>Dentist</th><th>Reason</th><th>Status</th></tr></thead><tbody>
+{% for a in appointments %}<tr><td class="fw-semibold">{{ a.first_name }} {{ a.last_name }}</td><td>{{ a.appointment_date }}</td><td>{{ a.appointment_time }}</td><td>{{ a.dentist_name or 'Unassigned' }}</td><td>{{ a.reason or '—' }}</td><td><span class="status">{{ a.status }}</span></td></tr>{% else %}<tr><td colspan="6" class="text-center text-muted py-4">No upcoming appointments.</td></tr>{% endfor %}
+</tbody></table></div></div>{% endblock %}

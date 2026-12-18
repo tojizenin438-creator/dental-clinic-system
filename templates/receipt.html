@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block content %}
+<div class="receipt-wrap"><div class="receipt panel"><div class="text-center"><div class="login-logo">✚</div><h2>SmileCare Dental Clinic</h2><p class="text-muted">OFFICIAL PAYMENT RECEIPT</p></div><hr>
+<div class="d-flex justify-content-between"><span>Receipt No.</span><strong>RCPT-{{ "%06d"|format(payment.id) }}</strong></div>
+<div class="d-flex justify-content-between"><span>Date</span><strong>{{ payment.payment_date }}</strong></div>
+<div class="d-flex justify-content-between"><span>Patient</span><strong>{{ payment.first_name }} {{ payment.last_name }}</strong></div>
+<div class="d-flex justify-content-between"><span>Patient ID</span><strong>{{ payment.patient_code }}</strong></div>
+<div class="d-flex justify-content-between"><span>Payment method</span><strong>{{ payment.payment_method }}</strong></div>
+<div class="d-flex justify-content-between"><span>Description</span><strong>{{ payment.description or 'Dental clinic payment' }}</strong></div><hr>
+<div class="d-flex justify-content-between fs-5"><strong>TOTAL PAID</strong><strong>₱{{ "%.2f"|format(payment.amount) }}</strong></div>
+<p class="text-center text-muted mt-4">Received by: {{ payment.receiver or 'Clinic staff' }}<br>Thank you for choosing SmileCare!</p>
+<div class="d-flex gap-2 no-print"><button class="btn btn-primary w-100" onclick="window.print()">Print receipt</button><a class="btn btn-light w-100" href="{{ url_for('payments') }}">Back</a></div></div></div>{% endblock %}

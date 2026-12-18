@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block content %}
+<div class="page-heading"><div><span class="eyebrow">PATIENT MANAGEMENT</span><h1>Patients</h1><p>Manage patient profiles and medical information.</p></div></div>
+<div class="row g-4"><div class="col-xl-4"><div class="panel"><div class="panel-heading"><h5>Add new patient</h5></div><form method="post">
+<div class="row g-2"><div class="col-6"><label class="form-label">First name *</label><input class="form-control" name="first_name" required></div><div class="col-6"><label class="form-label">Last name *</label><input class="form-control" name="last_name" required></div></div>
+<label class="form-label mt-3">Birth date</label><input type="date" class="form-control" name="birth_date">
+<label class="form-label mt-3">Gender</label><select class="form-select" name="gender"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select>
+<label class="form-label mt-3">Phone</label><input class="form-control" name="phone">
+<label class="form-label mt-3">Email</label><input type="email" class="form-control" name="email">
+<label class="form-label mt-3">Address</label><textarea class="form-control" name="address" rows="2"></textarea>
+<label class="form-label mt-3">Medical alerts / allergies</label><textarea class="form-control" name="medical_alerts" rows="2"></textarea>
+<button class="btn btn-primary w-100 mt-3">Save patient</button></form></div></div>
+<div class="col-xl-8"><div class="panel"><form class="searchbar mb-3"><input class="form-control" name="q" value="{{ q }}" placeholder="Search patient name, phone or ID"><button class="btn btn-outline-primary">Search</button></form>
+<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Patient</th><th>Patient ID</th><th>Phone</th><th>Medical alerts</th><th>Profile</th></tr></thead><tbody>
+{% for p in patients %}<tr><td><strong>{{ p.first_name }} {{ p.last_name }}</strong><small class="d-block text-muted">{{ p.email or 'No email' }}</small></td><td>{{ p.patient_code or p.id }}</td><td>{{ p.phone or '—' }}</td><td>{{ p.medical_alerts or '—' }}</td><td><a class="btn btn-sm btn-light" href="{{ url_for('patient_detail',pid=p.id) }}">History</a> {% if session.get('role') in ['Admin','Dentist'] %}<a class="btn btn-sm btn-outline-primary" href="{{ url_for('dental_chart',pid=p.id) }}">Chart</a>{% endif %}</td></tr>
+{% else %}<tr><td colspan="5" class="text-center text-muted py-4">No patients found.</td></tr>{% endfor %}</tbody></table></div></div></div></div>{% endblock %}
