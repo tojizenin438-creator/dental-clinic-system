@@ -33,6 +33,36 @@ def dbconn():
     return g.db
 
 
+def init_db():
+    """Create tables from schema.sql if missing; optionally seed first admin."""
+    try:
+        path = os.path.join(os.path.dirname(__file__), "schema.sql")
+        with open(path, encoding="utf-8") as f:
+            lines = [l for l in f if not l.strip().upper().startswith(("CREATE DATABASE", "USE "))]
+        statements = [x.strip() for x in "".join(lines).split(";") if x.strip()]
+        conn = pymysql.connect(**DB)
+        try:
+            with conn.cursor() as cur:
+                for st in statements:
+                    cur.execute(st)
+                admin_user = os.getenv("ADMIN_USERNAME")
+                admin_pass = os.getenv("ADMIN_PASSWORD")
+                if admin_user and admin_pass:
+                    cur.execute("SELECT COUNT(*) AS c FROM users")
+                    if cur.fetchone()["c"] == 0:
+                        cur.execute(
+                            "INSERT INTO users(username,password_hash,full_name,role) VALUES(%s,%s,%s,'Admin')",
+                            (admin_user, generate_password_hash(admin_pass), "Administrator"))
+            conn.commit()
+        finally:
+            conn.close()
+    except Exception:
+        app.logger.exception("init_db failed")
+
+
+init_db()
+
+
 @app.teardown_appcontext
 def close_db(error=None):
     conn = g.pop("db", None)
