@@ -194,6 +194,43 @@ def register():
     return render_template("register.html")
 
 
+@app.route("/staff", methods=["GET", "POST"])
+@roles("Admin")
+def staff():
+    conn = dbconn()
+    if request.method == "POST":
+        full_name = request.form.get("full_name", "").strip()
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+        role = request.form.get("role", "Dentist")
+        if role not in ("Dentist", "Receptionist"):
+            role = "Dentist"
+        if not full_name or not username or len(password) < 8:
+            flash("Name, username and a password of at least 8 characters are required.", "danger")
+        elif len(full_name) > 120 or len(username) > 60:
+            flash("Full name or username is too long.", "danger")
+        else:
+            try:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        "INSERT INTO users(username,password_hash,full_name,role) VALUES(%s,%s,%s,%s)",
+                        (username, generate_password_hash(password), full_name, role))
+                conn.commit()
+                flash(f"{role} account created for {full_name}.", "success")
+            except pymysql.err.IntegrityError:
+                conn.rollback()
+                flash("That username is already taken.", "danger")
+            except pymysql.MySQLError:
+                conn.rollback()
+                app.logger.exception("Staff create error")
+                flash("Could not create the account.", "danger")
+        return redirect(url_for("staff"))
+    with conn.cursor() as cur:
+        cur.execute("SELECT id,username,full_name,role,is_active FROM users ORDER BY role,full_name")
+        users = cur.fetchall()
+    return render_template("staff.html", users=users, title="Staff")
+
+
 @app.route("/logout")
 def logout():
     session.clear()
