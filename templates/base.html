@@ -19,6 +19,7 @@
 <a class="nav-link {{ 'active' if request.endpoint=='payments' else '' }}" href="{{ url_for('payments') }}">₱ <span>Payments & Receipts</span></a>
 {% endif %}
 {% if session.get('role') == 'Admin' %}
+<a class="nav-link {{ 'active' if request.endpoint=='staff' else '' }}" href="{{ url_for('staff') }}">☺ <span>Staff</span></a>
 <a class="nav-link {{ 'active' if request.endpoint=='reports' else '' }}" href="{{ url_for('reports') }}">▤ <span>Reports</span></a>
 {% endif %}
 <div class="sidebar-bottom"><div class="user-chip"><div class="avatar">{{ session.get('full_name','U')[:1] }}</div><div><strong>{{ session.get('full_name') }}</strong><small>{{ session.get('role') }}</small></div></div><a class="logout" href="{{ url_for('logout') }}">↪ Sign out</a></div>
