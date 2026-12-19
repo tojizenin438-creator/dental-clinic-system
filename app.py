@@ -48,11 +48,21 @@ def init_db():
                 admin_user = os.getenv("ADMIN_USERNAME")
                 admin_pass = os.getenv("ADMIN_PASSWORD")
                 if admin_user and admin_pass:
-                    cur.execute("SELECT COUNT(*) AS c FROM users")
-                    if cur.fetchone()["c"] == 0:
+                    admin_user = admin_user.strip()
+                    cur.execute("SELECT id FROM users WHERE username=%s", (admin_user,))
+                    row = cur.fetchone()
+                    pw_hash = generate_password_hash(admin_pass)
+                    if row:
+                        cur.execute(
+                            "UPDATE users SET password_hash=%s, role='Admin', is_active=1 WHERE id=%s",
+                            (pw_hash, row["id"]))
+                    else:
                         cur.execute(
                             "INSERT INTO users(username,password_hash,full_name,role) VALUES(%s,%s,%s,'Admin')",
-                            (admin_user, generate_password_hash(admin_pass), "Administrator"))
+                            (admin_user, pw_hash, "Administrator"))
+                    app.logger.info("Admin account '%s' ensured from ADMIN_* variables", admin_user)
+                else:
+                    app.logger.warning("ADMIN_USERNAME/ADMIN_PASSWORD not set; no admin seeded")
             conn.commit()
         finally:
             conn.close()
